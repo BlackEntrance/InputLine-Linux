@@ -103,3 +103,29 @@ this implementation.
 Developed as part of the StreamPi project, an experimental
 Raspberry Pi gaming streaming setup using Moonlight, Apollo,
 native controller forwarding and Home Assistant integration.
+
+## Linux device permissions
+
+The client requires read/write access to the Steam Controller
+hidraw device.
+
+If access is denied, install the provided udev rule:
+
+```bash
+sudo install -m 0644 \
+    clients/inputline-linux/udev/70-inputline-linux.rules \
+    /etc/udev/rules.d/70-inputline-linux.rules
+
+sudo udevadm control --reload-rules
+```
+
+Disconnect and reconnect the controller.
+
+The rule grants access to the active local desktop session
+using uaccess.
+
+For headless systems or background services, additional
+device-specific group permissions may be required.
+
+Do not run the client as root or grant unrestricted access
+to all hidraw devices.
