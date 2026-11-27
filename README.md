@@ -1,5 +1,7 @@
 # InputLine-Linux
 
+[![Linux Build](https://github.com/BlackEntrance/InputLine-Linux/actions/workflows/linux-build.yml/badge.svg)](https://github.com/BlackEntrance/InputLine-Linux/actions/workflows/linux-build.yml)
+
 **Native controller passthrough from Linux to Windows.**
 
 ![Status](https://img.shields.io/badge/status-experimental-orange)
