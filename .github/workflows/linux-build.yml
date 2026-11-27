@@ -1,0 +1,79 @@
+name: Linux Client Build
+
+on:
+  push:
+    branches:
+      - feature/linux-native-client
+  pull_request:
+    branches:
+      - feature/linux-native-client
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Linux ${{ matrix.arch }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+
+    runs-on: ${{ matrix.runner }}
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            cmake \
+            pkg-config \
+            libssl-dev
+
+      - name: Configure CMake
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DINPUTLINE_BUILD_LINUX_CLIENT=ON
+
+      - name: Build Linux client
+        run: |
+          cmake --build build \
+            --target inputline-linux \
+            -j "$(nproc)"
+
+      - name: Smoke test
+        run: |
+          build/clients/inputline-linux/inputline-linux --help
+          file build/clients/inputline-linux/inputline-linux
+          ldd build/clients/inputline-linux/inputline-linux
+
+      - name: Package binary
+        run: |
+          mkdir -p dist
+
+          cp build/clients/inputline-linux/inputline-linux dist/
+          cp LICENSE dist/
+          cp core/LICENSE dist/LICENSE-core
+          cp THIRD_PARTY_NOTICES.md dist/
+          cp clients/inputline-linux/README.md dist/
+
+          tar -czf inputline-linux-${{ matrix.arch }}.tar.gz \
+            -C dist .
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: inputline-linux-${{ matrix.arch }}
+          path: inputline-linux-${{ matrix.arch }}.tar.gz
+          retention-days: 30
