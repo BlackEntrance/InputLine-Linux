@@ -45,3 +45,11 @@ if(INPUTLINE_BUILD_TESTS AND INPUTLINE_CROSS_CHECK)
   target_compile_options(inputline_crypto_cross_check PRIVATE ${INPUTLINE_WARNINGS})
   add_test(NAME inputline_crypto_cross_check COMMAND inputline_crypto_cross_check)
 endif()
+
+option(INPUTLINE_BUILD_LINUX_CLIENT
+       "Build native Linux controller client" ON)
+
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux"
+   AND INPUTLINE_BUILD_LINUX_CLIENT)
+    add_subdirectory(clients/inputline-linux)
+endif()
